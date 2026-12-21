@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>네온 러너 조종기</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(160deg, #1a1245, #0b0723); font-family: sans-serif; }
+  #hint { position: fixed; top: 10px; width: 100%; text-align: center; color: #a9a0e6; font-size: 15px; }
+
+  #levels { position: fixed; top: 6vh; left: 50%; transform: translateX(-50%); display: flex; gap: 2vmin; }
+  #levels button { padding: 2vmin 4vmin; border-radius: 999px; border: 3px solid rgba(255,255,255,.6);
+                   font-size: 4.5vmin; font-weight: bold; color: #10062e; box-shadow: 0 5px 12px rgba(0,0,0,.5); }
+  #levels button:active { transform: scale(.94); }
+
+  #home { position: fixed; top: 6vh; right: 4vw; padding: 2vmin 3vmin; border-radius: 999px; border: 3px solid rgba(255,255,255,.4);
+          background: rgba(255,255,255,.12); color: #fff; font-size: 3.6vmin; font-weight: bold; }
+
+  #dpad { position: fixed; left: 6vw; bottom: 8vh; width: 44vmin; height: 44vmin;
+          display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 0; }
+  #dpad > div, #dpad > button { border: 0; margin: 0; color: #fff; font-size: 8vmin; font-weight: bold;
+          display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.14); }
+  #dpad .deco { background: rgba(255,255,255,.07); color: rgba(255,255,255,.3); }
+  #dpad .up { grid-column: 2; grid-row: 1; border-radius: 12px 12px 0 0; }
+  #dpad .dn { grid-column: 2; grid-row: 3; border-radius: 0 0 12px 12px; }
+  #dpad .mid { grid-column: 2; grid-row: 2; background: rgba(255,255,255,.07); }
+  #back { grid-column: 1; grid-row: 2; border-radius: 12px 0 0 12px; }
+  #fwd  { grid-column: 3; grid-row: 2; border-radius: 0 12px 12px 0; }
+  #back.on, #fwd.on { background: rgba(56, 232, 255, .6); box-shadow: 0 0 22px #38e8ff; }
+
+  #jump { position: fixed; right: 8vw; bottom: 10vh; width: 34vmin; height: 34vmin; border-radius: 50%;
+          border: 6px solid #fff3b0; background: radial-gradient(circle at 35% 30%, #ffd23f, #f29d00);
+          color: #3a2500; font-size: 6.5vmin; font-weight: bold; box-shadow: 0 8px 18px rgba(0,0,0,.5); }
+  #jump.on { transform: scale(.94); filter: brightness(1.2); }
+
+  #charBtn { position: fixed; top: 6vh; left: 4vw; display: flex; align-items: center; gap: 1.5vmin; padding: 1.2vmin 3vmin 1.2vmin 1.2vmin;
+             border-radius: 999px; border: 3px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff;
+             font-size: 3.6vmin; font-weight: bold; }
+  #charBtn img { width: 7vmin; height: 7vmin; object-fit: contain; border-radius: 50%; background: rgba(255,255,255,.15); }
+  #charBtn:disabled { opacity: .4; }
+
+  #charSel { position: fixed; inset: 0; z-index: 10; background: rgba(11,7,35,.96); padding: 4vmin; overflow-y: auto;
+             touch-action: pan-y; display: none; }
+  #charSel.open { display: block; }
+  #charSel h2 { margin: 0 0 3vmin; color: #38e8ff; text-align: center; font-size: 5vmin; }
+  #charSel .close { position: fixed; top: 3vmin; right: 4vmin; padding: 1.5vmin 3.5vmin; border-radius: 999px;
+                    border: 3px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; font-size: 3.6vmin; font-weight: bold; }
+  #charGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18vmin, 1fr)); gap: 2.5vmin; }
+  #charGrid button { display: flex; flex-direction: column; align-items: center; gap: 1vmin; padding: 2vmin;
+                     border-radius: 16px; border: 3px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08);
+                     color: #fff; font-size: 3.6vmin; font-weight: bold; touch-action: manipulation; }
+  #charGrid button img { width: 12vmin; height: 12vmin; object-fit: contain; }
+  #charGrid button.now { border-color: #ffd84d; background: rgba(255,216,77,.2); box-shadow: 0 0 16px rgba(255,216,77,.6); }
+</style>
+</head>
+<body>
+<div id="hint">폰을 가로로 눕혀서 쓰세요</div>
+
+<div id="levels">
+  <button data-i="0" style="background:#38e8ff">쉬움</button>
+  <button data-i="1" style="background:#ff4fd8">보통</button>
+  <button data-i="2" style="background:#ffd84d">어려움</button>
+</div>
+<button id="home">처음으로</button>
+
+<button id="charBtn" disabled><img id="charImg" alt=""><span id="charName">캐릭터</span></button>
+<div id="charSel">
+  <h2>캐릭터 선택</h2>
+  <button class="close" id="charClose">닫기</button>
+  <div id="charGrid"></div>
+</div>
+
+<div id="dpad">
+  <div class="up deco">▲</div>
+  <button id="back">◀</button>
+  <div class="mid"></div>
+  <button id="fwd">▶</button>
+  <div class="dn deco">▼</div>
+</div>
+<button id="jump">점프!</button>
+
+<script>
+const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+if (!room) document.getElementById('hint').textContent = '게임 화면의 QR을 폰 카메라로 찍어서 들어오세요';
+const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/?room=${room}`);
+const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
+
+// 레벨 선택, 처음으로
+document.querySelectorAll('#levels button').forEach((b) => {
+  b.addEventListener('pointerdown', () => send({ type: 'level', i: +b.dataset.i }));
+});
+document.getElementById('home').addEventListener('pointerdown', () => send({ type: 'home' }));
+
+// 누르고 있는 동안만 켜지는 버튼 (여러 손가락 동시에 가능)
+function hold(el, onDown, onUp) {
+  let id = null;
+  el.addEventListener('pointerdown', (e) => {
+    id = e.pointerId;
+    el.setPointerCapture(id);
+    el.classList.add('on');
+    onDown();
+  });
+  const up = (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    el.classList.remove('on');
+    onUp();
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+}
+
+// 앞으로 / 뒤로 (게임에서 run: 1, -1, 0)
+hold(document.getElementById('fwd'),
+  () => send({ type: 'run', dir: 1 }),
+  () => send({ type: 'run', dir: 0 }));
+hold(document.getElementById('back'),
+  () => send({ type: 'run', dir: -1 }),
+  () => send({ type: 'run', dir: 0 }));
+
+// 점프 (누르는 동안 계속 점프)
+hold(document.getElementById('jump'),
+  () => { send({ type: 'jump', down: true }); navigator.vibrate && navigator.vibrate(30); },
+  () => send({ type: 'jump', down: false }));
+
+// 캐릭터 선택 (게임 화면에서 목록을 받아와요)
+let chars = [], cur = 0;
+const charBtn = document.getElementById('charBtn'), charSel = document.getElementById('charSel'), charGrid = document.getElementById('charGrid');
+function showCur() {
+  if (!chars[cur]) return;
+  document.getElementById('charImg').src = chars[cur].src;
+  document.getElementById('charName').textContent = chars[cur].n;
+  [...charGrid.children].forEach((b, i) => b.classList.toggle('now', i === cur));
+}
+function buildGrid() {
+  charGrid.innerHTML = '';
+  chars.forEach((c, i) => {
+    const b = document.createElement('button'), m = new Image();
+    m.src = c.src; m.alt = '';
+    b.append(m, c.n);
+    b.addEventListener('click', () => { send({ type: 'char', i }); cur = i; showCur(); charSel.classList.remove('open'); });
+    charGrid.appendChild(b);
+  });
+  charBtn.disabled = false;
+  showCur();
+}
+charBtn.addEventListener('click', () => { if (chars.length) charSel.classList.add('open'); });
+document.getElementById('charClose').addEventListener('click', () => charSel.classList.remove('open'));
+
+ws.addEventListener('open', () => send({ type: 'hello' }));
+ws.addEventListener('close', () => { document.getElementById('hint').textContent = '연결이 끊겼어요. 다시 연결하는 중…'; setTimeout(() => location.reload(), 3000); });
+ws.addEventListener('message', (e) => {
+  let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+  if (m.type === 'chars') { chars = m.list; cur = m.ci; buildGrid(); }
+  if (m.type === 'ci') { cur = m.i; showCur(); }
+});
+</script>
+</body>
+</html>
