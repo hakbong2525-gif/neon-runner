@@ -58,9 +58,7 @@
 <div id="hint">폰을 가로로 눕혀서 쓰세요</div>
 
 <div id="levels">
-  <button data-i="0" style="background:#38e8ff">쉬움</button>
-  <button data-i="1" style="background:#ff4fd8">보통</button>
-  <button data-i="2" style="background:#ffd84d">어려움</button>
+  <button id="start" style="background:#38e8ff">▶ 시작</button>
 </div>
 <button id="home">처음으로</button>
 
@@ -87,9 +85,7 @@ const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${l
 const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 
 // 레벨 선택, 처음으로
-document.querySelectorAll('#levels button').forEach((b) => {
-  b.addEventListener('pointerdown', () => send({ type: 'level', i: +b.dataset.i }));
-});
+document.getElementById('start').addEventListener('pointerdown', () => send({ type: 'start' }));
 document.getElementById('home').addEventListener('pointerdown', () => send({ type: 'home' }));
 
 // 누르고 있는 동안만 켜지는 버튼 (여러 손가락 동시에 가능)
