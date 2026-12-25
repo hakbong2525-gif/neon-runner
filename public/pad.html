@@ -59,6 +59,7 @@
 
 <div id="levels">
   <button id="start" style="background:#38e8ff">▶ 시작</button>
+  <button id="restart" style="background:#fff">↺ 1단계부터</button>
 </div>
 <button id="home">처음으로</button>
 
@@ -86,6 +87,7 @@ const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 
 // 레벨 선택, 처음으로
 document.getElementById('start').addEventListener('pointerdown', () => send({ type: 'start' }));
+document.getElementById('restart').addEventListener('pointerdown', () => send({ type: 'restart' }));
 document.getElementById('home').addEventListener('pointerdown', () => send({ type: 'home' }));
 
 // 누르고 있는 동안만 켜지는 버튼 (여러 손가락 동시에 가능)

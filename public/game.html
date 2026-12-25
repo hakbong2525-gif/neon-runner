@@ -31,7 +31,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hide{display:none!important}
 .go{background:#38e8ff;font-size:clamp(24px,6vw,34px);padding:12px 44px;margin-top:6px}
 .go small{font-size:14px}
-@media (max-width:520px){.ov{gap:4px;padding:8px}.ov p{font-size:12px;line-height:1.35}.go{padding:8px 32px}}
+.gb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.g1{background:#fff;font-size:clamp(18px,4.5vw,24px);padding:12px 22px}
+@media (max-width:520px){.ov{gap:4px;padding:8px}.ov p{font-size:12px;line-height:1.35}.go{padding:8px 24px}.g1{padding:8px 14px}}
 .pick{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:12px;background:var(--panel);color:var(--ink)}
 .pick img{width:48px;height:48px;object-fit:contain}
 .sel h2{margin:0 0 12px;font-weight:400;font-size:28px;text-align:center}
@@ -53,7 +55,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="ov" id="ov">
 <h1 id="ti">네온 러너</h1>
 <p id="ds">시작을 누르고 터치 · 클릭 · 스페이스바로 점프!<br>가시와 블록을 넘어 끝까지 달리세요.<br>꾹 누르고 있으면 계속 점프해요.<br>부딪히면 바로 처음부터 다시 도전!</p>
-<button class="go" id="go" type="button">▶ 시작</button>
+<div class="gb"><button class="go" id="go" type="button">▶ 시작</button><button class="go g1 hide" id="g1" type="button">↺ 1단계부터<small>처음부터 다시</small></button></div>
 <img id="qr" alt="폰 조종기 QR" style="position:absolute;right:8px;bottom:22px;width:84px;border-radius:6px"><span id="rm" style="position:absolute;right:8px;bottom:4px;width:84px;text-align:center;font-size:11px;color:#a9a0e6"></span>
 </div>
 </div>
@@ -149,7 +151,7 @@ if(banT>0){banT--;x.globalAlpha=Math.min(1,banT/20);x.textAlign='center';x.font=
 x.restore()}
 function loop(ts){var dt=Math.min(2,(ts-last)/16.67||1);last=ts;step(dt);draw();if(state!=='menu')requestAnimationFrame(loop)}
 function menu(t,d,nx){state='menu';showSel(false);$('pk').classList.remove('hide');held=false;$('ti').textContent=t;$('ds').innerHTML=d;
-if(nx===undefined)nx=nextOpen();var go=$('go');go.innerHTML='▶ '+(nx===0?'시작':(nx+1)+'단계부터 시작')+'<small>'+LV[nx].n+' · 모두 10단계</small>';go.onclick=function(){startLevel(nx)};
+if(nx===undefined)nx=nextOpen();var go=$('go');go.innerHTML='▶ '+(nx===0?'시작':(nx+1)+'단계부터 시작')+'<small>'+LV[nx].n+' · 모두 10단계</small>';go.onclick=function(){startLevel(nx)};$('g1').classList.toggle('hide',nx===0);$('g1').onclick=function(){startLevel(0)};
 $('ov').classList.remove('hide');$('bk').classList.add('hide');draw()}
 function showSel(on){$('sel').classList.toggle('hide',!on);$('gm').classList.toggle('hide',on)}
 function showPick(){$('pi').src=CH[ci].src;$('pn').textContent=CH[ci].n+' · 캐릭터 바꾸기'}
@@ -179,6 +181,7 @@ function conn(){
     if(m.type==='jump')held=!!m.down;
     if(m.type==='level'&&state==='menu')startLevel(m.i);
     if(m.type==='start'&&state==='menu'&&!$('gm').classList.contains('hide'))$('go').click();
+    if(m.type==='restart'&&state==='menu'&&!$('gm').classList.contains('hide'))startLevel(0);
     if(m.type==='home'){run=0;menu('네온 러너',home)}
     if(m.type==='hello')sendChars();
     if(m.type==='char'){setChar(m.i);if(state==='menu')showSel(false)}
