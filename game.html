@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <button class="bk hide" id="bk">← 처음으로</button>
 <div class="ov" id="ov">
 <h1 id="ti">네온 러너</h1>
-<p id="ds">시작을 누르고 터치 · 클릭 · 스페이스바로 점프!<br>가시와 블록을 넘어 끝까지 달리세요.<br>꾹 누르고 있으면 계속 점프해요.<br>부딪히면 바로 처음부터 다시 도전!</p>
+<p id="ds">← → 방향키로 앞뒤로 움직이고, 스페이스바로 점프!<br>가시와 블록을 넘어 끝까지 달리세요.<br>꾹 누르고 있으면 계속 점프해요.<br>부딪히면 바로 처음부터 다시 도전!</p>
 <div class="gb"><button class="go" id="go" type="button">▶ 시작</button><button class="go g1 hide" id="g1" type="button">↺ 1단계부터<small>처음부터 다시</small></button></div>
 <img id="qr" alt="폰 조종기 QR" style="position:absolute;right:8px;bottom:22px;width:84px;border-radius:6px"><span id="rm" style="position:absolute;right:8px;bottom:4px;width:84px;text-align:center;font-size:11px;color:#a9a0e6"></span>
 </div>
@@ -166,6 +166,12 @@ function startLevel(i,cont){if(!opened(i))return;ban=LV[i].n;banT=90;$('pk').cla
 var wr=$('wr');
 wr.addEventListener('pointerdown',function(e){if(e.target.tagName==='BUTTON')return;held=true;try{wr.setPointerCapture(e.pointerId)}catch(er){}});
 ['pointerup','pointercancel'].forEach(function(n){wr.addEventListener(n,function(){held=false})});
+// 방향키(또는 A, D)로 앞뒤로 움직이기. 키를 누르고 뗄 때만 바꿔서 폰 조종기와 같이 쓸 수 있음
+var RK={ArrowRight:1,KeyD:1,ArrowLeft:-1,KeyA:-1},rk=[];
+function runKey(){run=rk.length?RK[rk[rk.length-1]]:0}
+window.addEventListener('keydown',function(e){if(!RK[e.code]||e.ctrlKey||e.metaKey||e.altKey)return;if(state!=='menu')e.preventDefault();if(rk.indexOf(e.code)<0){rk.push(e.code);runKey()}});
+window.addEventListener('keyup',function(e){var i=rk.indexOf(e.code);if(i>=0){rk.splice(i,1);runKey()}});
+window.addEventListener('blur',function(){if(rk.length){rk=[];runKey()}held=false});
 window.addEventListener('keydown',function(e){if(state==='menu'){if(e.key==='Enter'&&!$('ov').classList.contains('hide')&&!$('gm').classList.contains('hide')&&document.activeElement.tagName!=='BUTTON'){$('go').click();e.preventDefault()}return}if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w'){held=true;e.preventDefault()}});
 window.addEventListener('keyup',function(e){if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w')held=false});
 var home=$('ds').innerHTML;$('bk').onclick=function(){menu('네온 러너',home)};menu('네온 러너',home);
